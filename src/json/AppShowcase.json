@@ -38,5 +38,13 @@
     "technologies": ["Flutter", "Firebase"],
     "image": "/mobile_apps_asstes/rookstodo.png",
     "link": "/work/task-management"
+  },
+  {
+    "id": 6,
+    "title": "Rooks HMS",
+    "description": "Rooks Hospital Management System helps hospitals manage patient care and daily operations — from registration, consultations, and nursing care to diagnostics, pharmacy, billing, and branch reporting on one unified platform.",
+    "technologies": ["Role-Based Access", "AI Voice Assistance", "Multi-Branch", "End-to-End Care"],
+    "image": "/mobile_apps_asstes/rooks-hms.svg",
+    "link": "/work/rooks-hms"
   }
 ]

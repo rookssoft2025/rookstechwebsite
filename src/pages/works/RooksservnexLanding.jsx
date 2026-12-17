@@ -40,6 +40,7 @@ import {
   Cpu,
   Network,
   HardDrive,
+  Monitor,
   MapPin,
   FileText,
   ShoppingCart,
@@ -823,7 +824,7 @@ const RooksservnexLanding = () => {
                     powerful, scalable, and enterprise-ready platform.
                   </p>
 
-                  <div className="flex flex-col lg:items-start items-center gap-6">
+                  <div className="flex flex-col sm:flex-row lg:items-start items-center gap-6">
                     <motion.a
                       href="https://play.google.com/store/apps/details?id=com.rooks.subscription&pcampaignid=web_share"
                       target="_blank"
@@ -857,6 +858,17 @@ const RooksservnexLanding = () => {
                       </svg>
 
                       <span>Get it on Google Play</span>
+                    </motion.a>
+
+                    <motion.a
+                      href="/downloads/ServNex%201.0.0.msi"
+                      download="ServNex 1.0.0.msi"
+                      whileHover={{ scale: 1.05 }}
+                      whileTap={{ scale: 0.95 }}
+                      className="group px-10 py-4 bg-white text-[#2d5a9b] rounded-xl font-bold text-lg flex items-center gap-3 shadow-xl transition-all"
+                    >
+                      <Monitor className="w-6 h-6" />
+                      <span>Download for Windows</span>
                     </motion.a>
 
                     <a

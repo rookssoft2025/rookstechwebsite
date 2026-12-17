@@ -63,6 +63,7 @@ const AssessmentDetailsPage = () => {
   const [selectedStudent, setSelectedStudent] = useState(null);
   const [searchTerm, setSearchTerm] = useState("");
   const [filterStatus, setFilterStatus] = useState("all");
+  const [filterDate, setFilterDate] = useState("all");
   const [sortBy, setSortBy] = useState("percentage");
   const [students, setStudents] = useState([]);
   const [stats, setStats] = useState({
@@ -104,6 +105,8 @@ const AssessmentDetailsPage = () => {
           id: doc.id,
           name: data.name || "Unknown",
           date: data.registeredAt?.toDate().toLocaleDateString() || "No Date",
+          rawRegisteredAt: data.registeredAt ? data.registeredAt.toDate() : null,
+          rawSubmittedAt: data.submittedAt ? new Date(data.submittedAt) : null,
           dept: data.stream || "N/A",
           sem: data.semester || "N/A",
           number: data.phone || "N/A",
@@ -139,6 +142,17 @@ const AssessmentDetailsPage = () => {
     return () => unsubscribe();
   }, []);
 
+  const isSameLocalDay = (dateObj, referenceDate) => {
+    if (!(dateObj instanceof Date) || isNaN(dateObj.getTime())) return false;
+    return (
+      dateObj.getFullYear() === referenceDate.getFullYear() &&
+      dateObj.getMonth() === referenceDate.getMonth() &&
+      dateObj.getDate() === referenceDate.getDate()
+    );
+  };
+
+  const today = new Date();
+
   const filteredAndSortedStudents = students
     .filter((student) => {
       // Search filter
@@ -147,12 +161,18 @@ const AssessmentDetailsPage = () => {
         student.id.toLowerCase().includes(searchTerm.toLowerCase()) ||
         student.dept.toLowerCase().includes(searchTerm.toLowerCase());
 
+      // Date filter
+      const matchesDate =
+        filterDate !== "today" ||
+        isSameLocalDay(student.rawRegisteredAt, today) ||
+        isSameLocalDay(student.rawSubmittedAt, today);
+
       // Status filter
       if (filterStatus === "qualified")
-        return matchesSearch && !student.isDisqualified;
+        return matchesSearch && matchesDate && !student.isDisqualified;
       if (filterStatus === "disqualified")
-        return matchesSearch && student.isDisqualified;
-      return matchesSearch;
+        return matchesSearch && matchesDate && student.isDisqualified;
+      return matchesSearch && matchesDate;
     })
     .sort((a, b) => {
       if (sortBy === "percentage") return b.percentage - a.percentage;
@@ -260,7 +280,16 @@ const AssessmentDetailsPage = () => {
               />
             </div>
 
-            <div className="flex gap-3">
+            <div className="flex flex-wrap gap-3">
+              <select
+                value={filterDate}
+                onChange={(e) => setFilterDate(e.target.value)}
+                className="px-4 py-2.5 bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm shadow-sm"
+              >
+                <option value="all">All Dates</option>
+                <option value="today">Today</option>
+              </select>
+
               <select
                 value={filterStatus}
                 onChange={(e) => setFilterStatus(e.target.value)}

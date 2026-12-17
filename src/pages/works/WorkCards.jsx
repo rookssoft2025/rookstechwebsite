@@ -122,7 +122,7 @@ export default function WorkCards() {
           initial="hidden"
           animate="visible"
           viewport={{ once: true, amount: 0.2 }}
-          className="max-w-7xl mx-auto flex flex-wrap justify-center gap-8"
+          className="max-w-7xl mx-auto flex flex-wrap justify-start gap-8"
         >
           {filteredProjects.map((card, index) => {
             const isExternal = card.link.startsWith("http");

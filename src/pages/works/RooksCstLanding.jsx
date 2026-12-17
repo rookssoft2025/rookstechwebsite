@@ -73,6 +73,7 @@ import phoneImage from "../../assets/work/red_antique_telephone_1773891893640.pn
 import ebricksLogo from "../../assets/mobile_apps_asstes/ebrickslogog.png";
 import EBricksNavbar from "../../components/layout/eBricksNavbar";
 import EBricksFooter from "../../components/layout/eBricksFooter";
+import { FaWindows, FaGooglePlay } from "react-icons/fa6";
 
 // Note: In production, these would be actual image imports
 // For now, we'll use placeholder images with descriptive content
@@ -1027,32 +1028,35 @@ const RooksCstLanding = () => {
                     teams, and materials with ease.
                   </p>
 
-                  <div className="flex flex-col lg:items-start items-center gap-6">
-                    <motion.a
-                      href="https://rooksbrooksit.github.io/cst_white_label_app/"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      whileHover={{ scale: 1.05 }}
-                      whileTap={{ scale: 0.95 }}
-                      className="group px-10 py-4 bg-white text-[#0B3470] rounded-xl font-bold text-lg flex items-center gap-3 shadow-xl transition-all"
-                    >
-                      <svg
-                        className="w-6 h-6"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        xmlns="http://www.w3.org/2000/svg"
+                  <div className="flex flex-col lg:items-start items-center gap-4 w-full max-w-full">
+
+                    {/* Download Buttons Container */}
+                    <div className="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center justify-center lg:justify-start gap-3 w-full max-w-full pt-1">
+                      <motion.a
+                        href="/downloads/eBricks%201.0.0.msi"
+                        download="eBricks 1.0.0.msi"
+                        whileHover={{ scale: 1.02 }}
+                        whileTap={{ scale: 0.98 }}
+                        className="w-full sm:w-auto px-5 py-3 bg-white/10 hover:bg-white/20 text-white border border-white/20 hover:border-white/40 backdrop-blur-md rounded-xl font-semibold text-sm sm:text-base flex items-center justify-center gap-2.5 shadow-lg transition-all"
+                        aria-label="Download for Windows (.MSI)"
                       >
-                        <path
-                          d="M12 2C6.48 2 2 6.48 2 12C2 17.52 6.48 22 12 22C17.52 22 22 17.52 22 12C22 6.48 17.52 2 12 2ZM12 20C7.59 20 4 16.41 4 12C4 7.59 7.59 4 12 4C16.41 4 20 7.59 20 12C20 16.41 16.41 20 12 20Z"
-                          fill="currentColor"
-                        />
-                        <path
-                          d="M12 6C8.69 6 6 8.69 6 12C6 15.31 8.69 18 12 18C15.31 18 18 15.31 18 12C18 8.69 15.31 6 12 6ZM12 16C9.79 16 8 14.21 8 12C8 9.79 9.79 8 12 8C14.21 8 16 9.79 16 12 16Z"
-                          fill="currentColor"
-                        />
-                      </svg>
-                      <span>Open Web App</span>
-                    </motion.a>
+                        <FaWindows className="w-5 h-5 text-[#4ec9ff] shrink-0" />
+                        <span className="text-center">Download for Windows (.MSI)</span>
+                      </motion.a>
+
+                      <motion.a
+                        href="https://play.google.com/store/apps/details?id=com.rooks.ebricks&pcampaignid=web_share"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        whileHover={{ scale: 1.02 }}
+                        whileTap={{ scale: 0.98 }}
+                        className="w-full sm:w-auto px-5 py-3 bg-white/10 hover:bg-white/20 text-white border border-white/20 hover:border-white/40 backdrop-blur-md rounded-xl font-semibold text-sm sm:text-base flex items-center justify-center gap-2.5 shadow-lg transition-all"
+                        aria-label="Download for Android (Google Play)"
+                      >
+                        <FaGooglePlay className="w-5 h-5 text-[#4ec9ff] shrink-0" />
+                        <span className="text-center">Download for Android</span>
+                      </motion.a>
+                    </div>
                   </div>
 
                   <div className="mt-12 flex flex-wrap lg:justify-start justify-center gap-8 text-white/80 text-sm border-t border-white/10 pt-8">

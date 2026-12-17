@@ -1,11 +1,16 @@
 import React, { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
+import { db } from "../../../firebase";
+import { doc, setDoc, serverTimestamp } from "firebase/firestore";
 import Navbar from "../../../components/layout/Navbar";
 import Footer from "../../../components/layout/Footer";
 
 export default function CandidateRegistration() {
+  const navigate = useNavigate();
   const [showNavbar, setShowNavbar] = useState(true);
   const [lastScrollY, setLastScrollY] = useState(0);
   const [initialLoad, setInitialLoad] = useState(true);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const [formData, setFormData] = useState({
     name: "",
@@ -82,16 +87,41 @@ export default function CandidateRegistration() {
     return Object.keys(newErrors).length === 0;
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    if (validateForm()) {
-      console.log("Form submitted:", formData);
-      alert("Registration successful! You can now proceed to the exam.");
+    if (!validateForm() || isSubmitting) return;
+
+    setIsSubmitting(true);
+    try {
+      const cleanedNumber = formData.number.replace(/\D/g, "");
+      const customId = `${formData.name.trim().replace(/\s+/g, "_")}_${cleanedNumber}`;
+      const docData = {
+        name: formData.name.trim(),
+        email: formData.email.trim(),
+        phone: cleanedNumber,
+        stream: formData.department,
+        semester: formData.year,
+        registeredAt: serverTimestamp(),
+        status: "registered",
+        score: 0,
+        answers: {},
+      };
+
+      await setDoc(doc(db, "interview", customId), docData);
+      navigate("/careers/assessment-test", {
+        state: { candidateId: customId },
+        replace: true,
+      });
+    } catch (error) {
+      console.error("Error registering candidate:", error);
+      alert("Registration failed. Please try again.");
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
   return (
-    <div>
+    <div className="w-full overflow-x-hidden">
       <div className="relative bg-[#071730] px-4 sm:px-6 lg:px-15 overflow-hidden pb-10">
         {/* Static Stars Layer */}
         <div
@@ -146,17 +176,17 @@ export default function CandidateRegistration() {
 
         <Navbar showNavbar={showNavbar} />
 
-        <div className="relative z-10 pt-20 pb-20">
-          <div className="">
+        <div className="relative z-10 pt-10 pb-12 sm:pt-14 sm:pb-16 lg:pt-20 lg:pb-20">
+          <div className="w-full max-w-full">
             {/* Title */}
-            <h1 className="text-4xl sm:text-5xl font-bold text-white text-center mb-12 font-goodtimes">
+            <h1 className="text-2xl sm:text-4xl lg:text-5xl font-bold text-white text-center mb-8 sm:mb-10 lg:mb-12 font-goodtimes break-words">
               Candidate Assessment Registration
             </h1>
-            <div className="flex gap-10">
+            <div className="flex flex-col lg:flex-row gap-6 lg:gap-10">
               {/* Instructions Section */}
-              <div className="glass-card mb-10 p-6 rounded-xl border border-white border-opacity-20">
-                <div className="glass-card-inner rounded-lg p-6">
-                  <h2 className="text-2xl font-bold text-white mb-6">Important Instructions</h2>
+              <div className="glass-card w-full lg:flex-1 min-w-0 mb-0 lg:mb-10 p-3 sm:p-5 lg:p-6 rounded-xl border border-white border-opacity-20">
+                <div className="glass-card-inner rounded-lg p-4 sm:p-5 lg:p-6">
+                  <h2 className="text-xl sm:text-2xl font-bold text-white mb-4 sm:mb-6">Important Instructions</h2>
                   <p className="text-white text-opacity-90 mb-4">
                     <strong>Please read the following guidelines carefully before starting your assessment:</strong>
                   </p>
@@ -204,15 +234,15 @@ export default function CandidateRegistration() {
                       </span>
                     </li>
                   </ul>
-                  <p className="bg-yellow-400 bg-opacity-20 border border-yellow-400 border-opacity-40 rounded-lg p-4 text-yellow-100">
+                  <p className="bg-yellow-400 bg-opacity-20 border border-yellow-400 border-opacity-40 rounded-lg p-3 sm:p-4 text-yellow-100 text-sm sm:text-base">
                     ⚠️ By proceeding, you agree to follow all the rules mentioned above. Violating these rules will result in immediate disqualification.
                   </p>
                 </div>
               </div>
 
               {/* Registration Form */}
-              <form onSubmit={handleSubmit} className="glass-card p-8 rounded-xl border border-white border-opacity-20">
-                <div className="glass-card-inner rounded-lg p-6">
+              <form onSubmit={handleSubmit} className="glass-card w-full lg:flex-1 min-w-0 p-3 sm:p-6 lg:p-8 rounded-xl border border-white border-opacity-20">
+                <div className="glass-card-inner rounded-lg p-4 sm:p-6">
                   {/* Full Name */}
                   <div className="mb-6">
                     <label htmlFor="name" className="block text-white font-semibold mb-2">
@@ -225,7 +255,7 @@ export default function CandidateRegistration() {
                       value={formData.name}
                       onChange={handleInputChange}
                       placeholder="Enter your full name"
-                      className={`w-full px-4 py-3 rounded-lg bg-white bg-opacity-10 border border-white border-opacity-30 text-white placeholder-white placeholder-opacity-50 focus:outline-none focus:border-green-400 focus:border-opacity-60 transition ${errors.name ? "border-red-500 border-opacity-60" : ""
+                      className={`w-full px-4 py-3 rounded-lg bg-white bg-opacity-10 border border-white border-opacity-30 text-black placeholder-gray-500 [&:-webkit-autofill]:[-webkit-text-fill-color:#000000] focus:outline-none focus:border-green-400 focus:border-opacity-60 transition ${errors.name ? "border-red-500 border-opacity-60" : ""
                         }`}
                     />
                     {errors.name && <span className="text-red-400 text-sm mt-1 block">{errors.name}</span>}
@@ -243,15 +273,15 @@ export default function CandidateRegistration() {
                       value={formData.email}
                       onChange={handleInputChange}
                       placeholder="Enter your email address"
-                      className={`w-full px-4 py-3 rounded-lg bg-white bg-opacity-10 border border-white border-opacity-30 text-white placeholder-white placeholder-opacity-50 focus:outline-none focus:border-green-400 focus:border-opacity-60 transition ${errors.email ? "border-red-500 border-opacity-60" : ""
+                      className={`w-full px-4 py-3 rounded-lg bg-white bg-opacity-10 border border-white border-opacity-30 text-black placeholder-gray-500 [&:-webkit-autofill]:[-webkit-text-fill-color:#000000] focus:outline-none focus:border-green-400 focus:border-opacity-60 transition ${errors.email ? "border-red-500 border-opacity-60" : ""
                         }`}
                     />
                     {errors.email && <span className="text-red-400 text-sm mt-1 block">{errors.email}</span>}
                   </div>
 
                   {/* Department and Year */}
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 mb-6">
-                    <div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6 mb-6">
+                    <div className="w-full overflow-x-hidden">
                       <label htmlFor="department" className="block text-white font-semibold mb-2">
                         Department *
                       </label>
@@ -260,7 +290,7 @@ export default function CandidateRegistration() {
                         name="department"
                         value={formData.department}
                         onChange={handleInputChange}
-                        className={`w-full px-4 py-3 rounded-lg bg-white bg-opacity-10 border border-white border-opacity-30 text-white focus:outline-none focus:border-green-400 focus:border-opacity-60 transition ${errors.department ? "border-red-500 border-opacity-60" : ""
+                        className={`w-full px-4 py-3 rounded-lg bg-white bg-opacity-10 border border-white border-opacity-30 text-black [&:-webkit-autofill]:[-webkit-text-fill-color:#000000] focus:outline-none focus:border-green-400 focus:border-opacity-60 transition ${errors.department ? "border-red-500 border-opacity-60" : ""
                           }`}
                       >
                         <option value="" className="bg-gray-800 text-white">
@@ -291,7 +321,7 @@ export default function CandidateRegistration() {
                       {errors.department && <span className="text-red-400 text-sm mt-1 block">{errors.department}</span>}
                     </div>
 
-                    <div>
+                    <div className="w-full overflow-x-hidden">
                       <label htmlFor="year" className="block text-white font-semibold mb-2">
                         Year *
                       </label>
@@ -300,7 +330,7 @@ export default function CandidateRegistration() {
                         name="year"
                         value={formData.year}
                         onChange={handleInputChange}
-                        className={`w-full px-4 py-3 rounded-lg bg-white bg-opacity-10 border border-white border-opacity-30 text-white focus:outline-none focus:border-green-400 focus:border-opacity-60 transition ${errors.year ? "border-red-500 border-opacity-60" : ""
+                        className={`w-full px-4 py-3 rounded-lg bg-white bg-opacity-10 border border-white border-opacity-30 text-black [&:-webkit-autofill]:[-webkit-text-fill-color:#000000] focus:outline-none focus:border-green-400 focus:border-opacity-60 transition ${errors.year ? "border-red-500 border-opacity-60" : ""
                           }`}
                       >
                         <option value="" className="bg-gray-800 text-white">
@@ -338,7 +368,7 @@ export default function CandidateRegistration() {
                       value={formData.number}
                       onChange={handleInputChange}
                       placeholder="Enter your 10-digit phone number"
-                      className={`w-full px-4 py-3 rounded-lg bg-white bg-opacity-10 border border-white border-opacity-30 text-white placeholder-white placeholder-opacity-50 focus:outline-none focus:border-green-400 focus:border-opacity-60 transition ${errors.number ? "border-red-500 border-opacity-60" : ""
+                      className={`w-full px-4 py-3 rounded-lg bg-white bg-opacity-10 border border-white border-opacity-30 text-black placeholder-gray-500 [&:-webkit-autofill]:[-webkit-text-fill-color:#000000] focus:outline-none focus:border-green-400 focus:border-opacity-60 transition ${errors.number ? "border-red-500 border-opacity-60" : ""
                         }`}
                     />
                     {errors.number && <span className="text-red-400 text-sm mt-1 block">{errors.number}</span>}
@@ -353,9 +383,9 @@ export default function CandidateRegistration() {
                         name="agree"
                         checked={formData.agree}
                         onChange={handleInputChange}
-                        className="mt-1 mr-3 w-5 h-5 rounded border-white border-opacity-40 accent-green-400"
+                        className="mt-1 mr-3 w-5 h-5 shrink-0 rounded border-white border-opacity-40 accent-green-400"
                       />
-                      <label htmlFor="agree" className="text-white text-opacity-90 flex-1 cursor-pointer">
+                      <label htmlFor="agree" className="text-black text-sm sm:text-base flex-1 min-w-0 cursor-pointer">
                         I agree to all the terms and conditions mentioned above and I understand the consequences of violating any rule.
                       </label>
                     </div>
@@ -365,9 +395,10 @@ export default function CandidateRegistration() {
                   {/* Submit Button */}
                   <button
                     type="submit"
-                    className="w-full py-3 px-6 bg-gradient-to-r from-green-400 to-blue-500 text-white font-bold rounded-lg hover:shadow-lg hover:shadow-green-400/50 transition transform hover:scale-105 active:scale-95"
+                    disabled={isSubmitting}
+                    className="w-full py-3 px-6 bg-gradient-to-r from-green-400 to-blue-500 text-white font-bold rounded-lg hover:shadow-lg hover:shadow-green-400/50 transition transform hover:scale-105 active:scale-95 disabled:opacity-60 disabled:cursor-not-allowed"
                   >
-                    Start Assessment
+                    {isSubmitting ? "Starting Assessment..." : "Start Assessment"}
                   </button>
                 </div>
               </form>
